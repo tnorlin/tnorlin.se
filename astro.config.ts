@@ -1,6 +1,7 @@
 import { defineConfig, envField } from "astro/config";
 import tailwindcss from "@tailwindcss/vite";
 import sitemap from "@astrojs/sitemap";
+import { unified } from "@astrojs/markdown-remark";
 import remarkToc from "remark-toc";
 import remarkCollapse from "remark-collapse";
 import { SITE } from "./src/config";
@@ -11,6 +12,8 @@ import { pluginLineNumbers } from "@expressive-code/plugin-line-numbers";
 import react from "@astrojs/react";
 
 import mdx from "@astrojs/mdx";
+
+//import astroEmbed from 'astro-embed';
 
 // https://astro.build/config
 export default defineConfig({
@@ -39,9 +42,20 @@ export default defineConfig({
     }),
     react(),
     mdx(),
+    //astroEmbed({
+    //  addons: {
+    //    Twitter: false,
+    //    linkPreview: false,
+    //  },
+    //}),
   ],
   markdown: {
-    remarkPlugins: [remarkToc, [remarkCollapse, { test: "Table of contents" }]],
+    processor: unified({
+      remarkPlugins: [
+        remarkToc,
+        [remarkCollapse, { test: "Table of contents" }],
+      ],
+    }),
   },
   vite: {
     // eslint-disable-next-line
@@ -65,8 +79,5 @@ export default defineConfig({
         optional: true,
       }),
     },
-  },
-  experimental: {
-    preserveScriptOrder: true,
   },
 });

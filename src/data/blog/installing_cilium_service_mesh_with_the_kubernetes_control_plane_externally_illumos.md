@@ -15,9 +15,7 @@ description: This article was originally published on my Medium blog 2023-06-04
 canonicalURL: https://medium.com/@norlin.t/installing-cilium-service-mesh-with-external-kubernetes-control-plane-illumos-e5517253e011
 ---
 
-_In this part we will install the components and quickly check out some of the features in the Cilium Service Mesh to get a glimpse of the current state._
-
-![Hubble UI, as it can look with an external Control Plane, two clusters and a vm connected to each other — Cluster Mesh](https://cdn-images-1.medium.com/max/5912/1*Iv8KjIsP3r41E6nTTkb_RQ.png)
+_In this part we will install the components and quickly check out some of the features in the Cilium Service Mesh to get a glimpse of the current state._ ![Hubble UI, as it can look with an external Control Plane, two clusters and a vm connected to each other — Cluster Mesh](https://cdn-images-1.medium.com/max/5912/1*Iv8KjIsP3r41E6nTTkb_RQ.png)
 
 My employer ([Conoa](https://www.conoa.se/)) run a weekly [meetup channel](https://www.meetup.com/snacka-kubernetes-med-conoa/) where we (the tech people) have an opportunity to talk about whatever interests us in the cloud native space.
 
@@ -87,21 +85,21 @@ The output in Hubble, however, will be a bit different as it will display more c
 
 - Gateway API spec (v0.5.1) CRD
 
-**Working control plane — and worker nodes**
+### Working control plane — and worker nodes
 
 This (friend links, no paywall) are the concepts for getting the control plane up and running, as well as bringing the worker nodes up. (they will be imported here in time):
 
-**[Build a managed Kubernetes cluster from scratch — part 1](https://medium.com/@norlin.t/build-a-managed-kubernetes-cluster-from-scratch-part-1-fca5f6b3639b)**
+-[Build a managed Kubernetes cluster from scratch — part 1](https://medium.com/@norlin.t/build-a-managed-kubernetes-cluster-from-scratch-part-1-fca5f6b3639b)
 
-**[Build a managed Kubernetes cluster from scratch — part 2](https://medium.com/@norlin.t/build-a-managed-kubernetes-cluster-from-scratch-part-1-fca5f6b3639b)**
+-[Build a managed Kubernetes cluster from scratch — part 2](https://medium.com/@norlin.t/build-a-managed-kubernetes-cluster-from-scratch-part-1-fca5f6b3639b)
 
-**[Build a managed Kubernetes cluster from scratch — part 3](https://medium.com/@norlin.t/build-a-managed-kubernetes-cluster-from-scratch-part-1-fca5f6b3639b)**
+-[Build a managed Kubernetes cluster from scratch — part 3](https://medium.com/@norlin.t/build-a-managed-kubernetes-cluster-from-scratch-part-1-fca5f6b3639b)
 
-**[Build a managed Kubernetes cluster from scratch — part 4](https://medium.com/@norlin.t/build-a-managed-kubernetes-cluster-from-scratch-part-1-fca5f6b3639b)**
+-[Build a managed Kubernetes cluster from scratch — part 4](https://medium.com/@norlin.t/build-a-managed-kubernetes-cluster-from-scratch-part-1-fca5f6b3639b)
 
-**[Build a managed Kubernetes cluster from scratch — part 5](https://medium.com/@norlin.t/build-a-managed-kubernetes-cluster-from-scratch-part-1-fca5f6b3639b)**
+-[Build a managed Kubernetes cluster from scratch — part 5](https://medium.com/@norlin.t/build-a-managed-kubernetes-cluster-from-scratch-part-1-fca5f6b3639b)
 
-**BGP**
+#### BGP
 
 This configuration is in no way “production ready” as it has no security, but for demonstration purposes it show how BGP can be implemented and enable it in the cluster.
 
@@ -109,10 +107,10 @@ To explain how the configuration ended up in this way, some background is needed
 
 In order to have the control plane being able to talk with the internal services I’ve had some challenges:
 
-#1: I looked into on how to integrate with the VXLAN, but I saw no easy way to implement it.
-#2: Next up I had the admission controllers listening on host ports and patched the webhooks to talk url to a external load balancer which pointed to each worker node instead of the ordinaryservice, which mostly by the way worked rather good on various projects. I had Longhorn working stable. Then came Longhorn v1.3+ which relied on even more webhooks and I realised that it wouldn’t be realistic to maintain.
-#3: VTEP, still VXLAN, but it would at least be a defined state. However good, it would still be a single worker node (if I’ve understood the concept correctly).
-#4: Current state. I simply announce the ClusterIP to the kube-apiserver and route it back to the workers. What’s not so good is that each individual worker node needs to be defined.
+1. I looked into on how to integrate with the VXLAN, but I saw no easy way to implement it.
+2. Next up I had the admission controllers listening on host ports and patched the webhooks to talk url to a external load balancer which pointed to each worker node instead of the ordinaryservice, which mostly by the way worked rather good on various projects. I had Longhorn working stable. Then came Longhorn v1.3+ which relied on even more webhooks and I realised that it wouldn’t be realistic to maintain.
+3. VTEP, still VXLAN, but it would at least be a defined state. However good, it would still be a single worker node (if I’ve understood the concept correctly).
+4. Current state. I simply announce the ClusterIP to the kube-apiserver and route it back to the workers. What’s not so good is that each individual worker node needs to be defined.
 
 This is the configuration in its current state:
 
@@ -175,7 +173,7 @@ This is the configuration in its current state:
 
 After the basic definition, we simply create static routes to the worker nodes. Then (as I have several BGP peers in my home infrastructure), I declare BGP peers both upstream (my router) and downstream (the kubernetes cluster). Lastly, among the (no) filters, I define what networks I chose to announce further.
 
-**Prometheus Operator CRD**
+#### Prometheus Operator CRD
 
 As we will deploy Cilium with resources of kind ServiceMonitors that define what Prometheus Operator should scrape, we should create those CRD beforehand.
 
@@ -184,7 +182,7 @@ As we will deploy Cilium with resources of kind ServiceMonitors that define what
       | yq 'select(.kind == "CustomResourceDefinition") * {"metadata": {"annotations": {"meta.helm.sh/release-name": "kube-prometheus", "meta.helm.sh/release-namespace": "monitoring"}}}' \
       | kubectl create -f -
 
-**Gateway API CRD v0.5.1**
+#### Gateway API CRD v0.5.1
 
 While it appears not strictly necessary to install before Cilium (or rather, when we deploy a Gateway or HTTPRoute), but it makes no sense to delay what’s necessary.
 **[Gateway API Support - Cilium 1.13.3 documentation](https://docs.cilium.io/en/v1.13/network/servicemesh/gateway-api/gateway-api/#prerequisites)**
@@ -211,33 +209,33 @@ We are deploying Cilium with a multitude of options set.
   K8SAPISERVER=10.12.13.14
 
   helm install cilium cilium/cilium --version 1.13.3 \
-   --namespace kube-system \
-   --set bgpControlPlane.enabled=true \
-   --set ingressController.enabled=true \
-   --set bpf.lbExternalClusterIP=true \
-   --set gatewayAPI.enabled=true \
-   --set bpf.masquerade=true \
-   --set cluster.id=1 \
-   --set cluster.name=democluster1 \
-   --set ipam.mode=kubernetes \
-   --set ipv4NativeRoutingCIDR=${CLUSTERCIDR} \
-    --set k8sServiceHost=${K8SAPISERVER} \
-   --set k8sServicePort=6443 \
-   --set kubeProxyReplacement=strict \
-   --set tunnel=vxlan \
-   --set operator.prometheus.enabled=true \
-   --set operator.prometheus.serviceMonitor.enabled=true \
-   --set prometheus.enabled=true \
-   --set prometheus.serviceMonitor.enabled=true \
-   --set hubble.relay.enabled=true \
-   --set hubble.ui.enabled=true \
-   --set hubble.metrics.dashboards.enabled=true \
-   --set hubble.metrics.dashboards.namespace=monitoring \
-   --set hubble.metrics.dashboards.annotations.grafana_folder=Hubble \
-   --set hubble.metrics.enableOpenMetrics=true \
-   --set hubble.metrics.enabled="{dns,drop,tcp,flow:sourceContext=workload-name|reserved-identity;destinationContext=workload-name|reserved-identity,port-distribution,icmp,kafka:labelsContext=source_namespace\,source_workload\,destination_namespace\,destination_workload\,traffic_direction;sourceContext=workload-name|reserved-identity;destinationContext=workload-name|reserved-identity,policy:sourceContext=app|workload-name|pod|reserved-identity;destinationContext=app|workload-name|pod|dns|reserved-identity;labelsContext=source_namespace\,destination_namespace,httpV2:exemplars=true;labelsContext=source_ip\,source_namespace\,source_workload\,destination_ip\,destination_namespace\,destination_workload\,traffic_direction}", \
-   --set hubble.enabled=true \
-   --set hubble.metrics.serviceMonitor.enabled=true
+  --namespace kube-system \
+  --set bgpControlPlane.enabled=true \
+  --set ingressController.enabled=true \
+  --set bpf.lbExternalClusterIP=true \
+  --set gatewayAPI.enabled=true \
+  --set bpf.masquerade=true \
+  --set cluster.id=1 \
+  --set cluster.name=democluster1 \
+  --set ipam.mode=kubernetes \
+  --set ipv4NativeRoutingCIDR=${CLUSTERCIDR} \
+  --set k8sServiceHost=${K8SAPISERVER} \
+  --set k8sServicePort=6443 \
+  --set kubeProxyReplacement=strict \
+  --set tunnel=vxlan \
+  --set operator.prometheus.enabled=true \
+  --set operator.prometheus.serviceMonitor.enabled=true \
+  --set prometheus.enabled=true \
+  --set prometheus.serviceMonitor.enabled=true \
+  --set hubble.relay.enabled=true \
+  --set hubble.ui.enabled=true \
+  --set hubble.metrics.dashboards.enabled=true \
+  --set hubble.metrics.dashboards.namespace=monitoring \
+  --set hubble.metrics.dashboards.annotations.grafana_folder=Hubble \
+  --set hubble.metrics.enableOpenMetrics=true \
+  --set hubble.metrics.enabled="{dns,drop,tcp,flow:sourceContext=workload-name|reserved-identity;destinationContext=workload-name|reserved-identity,port-distribution,icmp,kafka:labelsContext=source_namespace\,source_workload\,destination_namespace\,destination_workload\,traffic_direction;sourceContext=workload-name|reserved-identity;destinationContext=workload-name|reserved-identity,policy:sourceContext=app|workload-name|pod|reserved-identity;destinationContext=app|workload-name|pod|dns|reserved-identity;labelsContext=source_namespace\,destination_namespace,httpV2:exemplars=true;labelsContext=source_ip\,source_namespace\,source_workload\,destination_ip\,destination_namespace\,destination_workload\,traffic_direction}", \
+  --set hubble.enabled=true \
+  --set hubble.metrics.serviceMonitor.enabled=true
 
 ### **Install ExternalDNS**
 
@@ -367,7 +365,7 @@ A ClusterIssuer can look like this:
                 name: ${TSIGNAME}
     EOF
 
-**Deploy Istio Bookinfo sample application**
+#### Deploy Istio Bookinfo sample application
 
 The Bookinfo sample application created by the Istio project is great to test out the abilities of the Gateway API, let’s deploy it:
 
@@ -375,7 +373,7 @@ The Bookinfo sample application created by the Istio project is great to test ou
     https://raw.githubusercontent.com/istio/istio/\
     release-1.13/samples/bookinfo/platform/kube/bookinfo.yaml
 
-**Configure Cilium Gateway API**
+#### Configure Cilium Gateway API
 
 In order to deploy the Gateway, we need to define a IP pool for the Service LoadBalancer and declare how to route/announce the IP through the network.
 
@@ -421,7 +419,7 @@ Not really necessary in this specific environment (as the control plane is exter
             - never-used-value
     EOF
 
-**Test out TLS terminated HTTPRoutes**
+#### Test out TLS terminated HTTPRoutes
 
 To test out the functionality of TLS terminated Gateway HTTPRoute resources this stanza can be used:
 
@@ -538,7 +536,7 @@ Result when a valid path is fetched:
 
 ![Output from details Service, through a TLS terminated HTTPRoute](https://cdn-images-1.medium.com/max/4912/1*Vt6w__Gxc3DgpgwUv2bV7w.png)
 
-**Deploy HTTP Gateway with HTTPRoute**
+#### Deploy HTTP Gateway with HTTPRoute
 
 In the same fashion, we will deploy a demo application to explore the the functionality of modifying headers and load balancing. We’ll do this with a simple HTTP Gateway HTTPRoute resource (no TLS termination and no hostname directive, accepting traffic directly to IP):
 
@@ -1171,7 +1169,7 @@ Prometheus Operator will be installed with the kube-prometheus-stack helm templa
     $ helm repo update
     $ helm upgrade kube-prometheus prometheus-community/kube-prometheus-stack --install --namespace monitoring --create-namespace --version 46.5.0 --values prometheus-values.yaml
 
-**Cilium Policy Verdicts Dashboard**
+#### Cilium Policy Verdicts Dashboard
 
 Also, to visualise Cilium Network Policies, we installed the Policy Verdicts dashboard. This dashboard can really help us to tune the network policies to a zero trust level.
 
@@ -1259,7 +1257,7 @@ Example of a trace that got wrong:
 
 ![Grafana Tempo with a broken request.](https://cdn-images-1.medium.com/max/5912/1*021apaQdFpjr7w5IafZ-wA.png)
 
-**Hubble Policy Verdicts**
+#### Hubble Policy Verdicts
 
 The Cilium Policy Verdicts dashboard, showing output from Hubble policy verdicts. This dashboard can be very helpful in the process of getting the network policies in a good shape by catching the traffic that doesn’t hit a defined rule:
 
@@ -1360,11 +1358,11 @@ Also, the vm can connect to resources in the cluster
 
 During KubeConEU, [Liz Rice](undefined) showed us an amazing teaser about the future Cilium Mesh and this little piece (screen shot) captured my interest.
 
-![](https://cdn-images-1.medium.com/max/6048/1*ms4ZnSeg4yEGvyIP2xbgAQ.png)
+![Liz Rice at KubeCon](https://cdn-images-1.medium.com/max/6048/1*ms4ZnSeg4yEGvyIP2xbgAQ.png)
 
 This functionality is not in the mainline Cilium (not at least from what I’ve seen), but hopefully something that will land in the next release of Cilium OSS (v1.14) — cilium endpoint add --name= --labels= --ip=. Without the possibility to declare new endpoints, I’ve yet to find good ways to integrate the vm into the cluster (but the other way around seem to work well).
 
- <iframe src="https://medium.com/media/eaff952a1393e996b1e3d06d8509717d" frameborder=0></iframe>
+[Watch the presentation on Youtube](https://www.youtube.com/watch?v=fJiuqRY5Oi4)
 
 Well, that’s about it for this time, in the next part I planned to dive a little deeper into some of the parts as there are more to it, especially when it comes to Policy Verdicts and Cluster Mesh.
 
