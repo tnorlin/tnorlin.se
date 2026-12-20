@@ -1,3 +1,7 @@
+.devenv
+devenv.local.nix
+.envrc.local
+
 # build output
 dist/
 
