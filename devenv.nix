@@ -5,6 +5,7 @@
     nodejs_22
     pnpm
     markdownlint-cli2
+    pre-commit
   ];
 
   languages.javascript = {
@@ -20,6 +21,11 @@
     # };
   };
 
+  git-hooks.hooks.markdownlint.settings.configuration = {
+    # MD013 = { line_length = 120; code_blocks = false; tables = false; headings = false; };
+    MD013 = false;
+    # other rules here
+  };
   enterShell = ''
     echo "Welcome to your Astro blog devenv"
     node --version

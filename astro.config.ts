@@ -13,6 +13,8 @@ import react from "@astrojs/react";
 
 import mdx from "@astrojs/mdx";
 
+//import astroEmbed from 'astro-embed';
+
 // https://astro.build/config
 export default defineConfig({
   site: SITE.website,
@@ -40,6 +42,12 @@ export default defineConfig({
     }),
     react(),
     mdx(),
+    //astroEmbed({
+    //  addons: {
+    //    Twitter: false,
+    //    linkPreview: false,
+    //  },
+    //}),
   ],
   markdown: {
     processor: unified({

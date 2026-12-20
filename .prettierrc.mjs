@@ -7,6 +7,7 @@ export default {
   singleQuote: false,
   jsxSingleQuote: false,
   trailingComma: "es5",
+  proseWrap: "preserve",
   bracketSpacing: true,
   endOfLine: "lf",
   plugins: ["prettier-plugin-astro", "prettier-plugin-tailwindcss"],
